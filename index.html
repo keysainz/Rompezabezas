@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Puzzle AR Accesible</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+
+  <!-- AR -->
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ar.js@3.3.2/aframe/build/aframe-ar.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      color: white;
+      font-family: Arial;
+    }
+
+    #subtitle {
+      position: fixed;
+      bottom: 120px;
+      width: 100%;
+      text-align: center;
+      font-size: 22px;
+      background: rgba(0,0,0,0.7);
+      padding: 10px;
+    }
+
+    #ui {
+      position: fixed;
+      bottom: 10px;
+      width: 100%;
+      text-align: center;
+    }
+
+    button {
+      font-size: 20px;
+      padding: 15px;
+      margin: 5px;
+      width: 40%;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="subtitle">Enfoca una pieza para escuchar su descripción</div>
+
+<div id="ui">
+  <button onclick="increaseText()">A+</button>
+  <button onclick="decreaseText()">A-</button>
+  <button onclick="toggleContrast()">Contraste</button>
+</div>
+
+<a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
+
+  <a-marker preset="hiro">
+
+    <a-box position="0 0.5 0"
+           color="yellow"
+           class="piece"
+           data-desc="Pieza uno del rompecabezas">
+    </a-box>
+
+    <a-box position="1.5 0.5 0"
+           color="cyan"
+           class="piece"
+           data-desc="Pieza dos del rompecabezas">
+    </a-box>
+
+  </a-marker>
+
+  <a-entity camera></a-entity>
+</a-scene>
+
+<script>
+let fontSize = 22;
+let highContrast = false;
+
+const subtitle = document.getElementById("subtitle");
+
+// 🎙️ Narración + subtítulos
+function speak(text) {
+  let msg = new SpeechSynthesisUtterance(text);
+  speechSynthesis.speak(msg);
+  subtitle.innerText = text;
+}
+
+// 👁️ Interacción accesible
+document.querySelectorAll('.piece').forEach(piece => {
+  piece.addEventListener('click', () => {
+    speak(piece.getAttribute('data-desc'));
+  });
+});
+
+// 🔠 Tamaño texto
+function increaseText() {
+  fontSize += 4;
+  subtitle.style.fontSize = fontSize + "px";
+}
+
+function decreaseText() {
+  fontSize -= 4;
+  subtitle.style.fontSize = fontSize + "px";
+}
+
+// 🎨 Alto contraste
+function toggleContrast() {
+  highContrast = !highContrast;
+
+  if (highContrast) {
+    document.body.style.background = "black";
+    subtitle.style.background = "white";
+    subtitle.style.color = "black";
+  } else {
+    subtitle.style.background = "rgba(0,0,0,0.7)";
+    subtitle.style.color = "white";
+  }
+}
+
+// 📦 PWA Service Worker
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+</body>
+</html>
